@@ -1,0 +1,11 @@
+:root { font-family: system-ui, sans-serif; color: #1b1b1b; background: #f7f5f2; }
+body { margin: 0; } header, main { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #ccc; }
+h1 { color: #00593c; } .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.ph-stat { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 12px; } .ph-stat-label { margin: 0; color: #444; } .ph-stat-value { margin: 4px 0 0; font-size: 1.6rem; font-weight: 700; }
+.ph-bar { fill: #00704a; } .ph-table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 16px; }
+.ph-table th, .ph-table td { border-bottom: 1px solid #ddd; padding: 6px 8px; text-align: left; } .num { text-align: right !important; }
+.ph-table th button { all: unset; cursor: pointer; font-weight: 700; } .ph-table th button:focus-visible, :focus-visible { outline: 3px solid #005fcc; outline-offset: 2px; }
+.ph-btn { padding: 8px 16px; border-radius: 6px; border: 1px solid #00593c; cursor: pointer; } .ph-btn-primary { background: #00593c; color: #fff; }
+.ph-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.login { max-width: 320px; } .login form { display: grid; gap: 8px; } input, select { padding: 6px; font: inherit; }

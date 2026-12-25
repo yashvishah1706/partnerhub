@@ -1,0 +1,30 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env: { ACCEPT_EULA: "Y", MSSQL_SA_PASSWORD: "Ci-only-${{ github.run_id }}-Aa1" }
+        ports: ["1433:1433"]
+    env: { MSSQL_PASSWORD: "Ci-only-${{ github.run_id }}-Aa1", JWT_SECRET: "ci-only-secret" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Wait for SQL Server
+        run: for i in $(seq 1 60); do node -e "require('mssql').connect({server:'localhost',user:'sa',password:process.env.MSSQL_PASSWORD,options:{trustServerCertificate:true}}).then(()=>process.exit(0),()=>process.exit(1))" && exit 0; sleep 2; done; exit 1
+      - run: npm run typecheck
+      - run: npm test
+      - name: Planted bugs
+        run: bash scripts/planted_api.sh | tee planted.txt && grep -q "caught: 10/10" planted.txt
+      - run: npm run build -w apps/web
+      - name: Browser test with axe
+        run: |
+          (cd apps/api && npx tsx scripts/seed.ts && (npx tsx src/server.ts &))
+          (cd apps/web && (npx vite preview --port 4173 --strictPort &))
+          sleep 6
+          node apps/web/e2e/run.mjs
+          node scripts/load.mjs
