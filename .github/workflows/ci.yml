@@ -15,11 +15,14 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Wait for SQL Server
-        run: for i in $(seq 1 60); do node -e "require('mssql').connect({server:'localhost',user:'sa',password:process.env.MSSQL_PASSWORD,options:{trustServerCertificate:true}}).then(()=>process.exit(0),()=>process.exit(1))" && exit 0; sleep 2; done; exit 1
+        run: |
+          for i in $(seq 1 60); do node -e "require('mssql').connect({server:'localhost',user:'sa',password:process.env.MSSQL_PASSWORD,options:{trustServerCertificate:true}}).then(()=>process.exit(0),()=>process.exit(1))" && exit 0; sleep 2; done; exit 1
       - run: npm run typecheck
       - run: npm test
       - name: Planted bugs
-        run: bash scripts/planted_api.sh | tee planted.txt && grep -q "caught: 10/10" planted.txt
+        run: |
+          bash scripts/planted_api.sh | tee planted.txt
+          grep -q "caught: 10/10" planted.txt
       - run: npm run build -w apps/web
       - name: Browser test with axe
         run: |
